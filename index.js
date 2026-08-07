@@ -9,8 +9,8 @@ app.listen(process.env.PORT || 3000, () => console.log('Web server ready!'));
 // 2. Minecraft Bot Setup
 function startBot() {
   const bot = mineflayer.createBot({
-    host: 'pralaycraft.joinmc.world',
-    port: 16961,
+    host: 'oneblock781.aternos.me',
+    port: 15307,
     username: 'Mindflayer', // Updated Bot Name!
     version: '1.21.11'
   });
