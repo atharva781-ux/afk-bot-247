@@ -11,7 +11,7 @@ function startBot() {
   const bot = mineflayer.createBot({
     host: 'oneblock781.aternos.me',
     port: 15307,
-    username: 'Mindflayer', // Updated Bot Name!
+    username: 'Mindflayer', // Bot Name
     version: '1.21.11'
   });
 
@@ -21,8 +21,10 @@ function startBot() {
     let directionIndex = 0;
     const directions = ['forward', 'left', 'back', 'right'];
 
-    // Active Square Walking Loop inside 4x4 Cage
-    setInterval(() => {
+    // Active Square Walking Loop inside 4x4 Cage (Har 1.2 sec)
+    const walkInterval = setInterval(() => {
+      if (!bot || !bot.entity) return;
+
       // Clear previous keys
       directions.forEach(dir => bot.setControlState(dir, false));
 
@@ -34,14 +36,31 @@ function startBot() {
 
       // Stop jumping after 300ms
       setTimeout(() => {
-        bot.setControlState('jump', false);
+        if (bot && bot.entity) bot.setControlState('jump', false);
       }, 300);
 
       // Turn around for next side of 4x4 box
       directionIndex = (directionIndex + 1) % directions.length;
       bot.look(bot.entity.yaw + Math.PI / 2, 0, true);
 
-    }, 1200); // Har 1.2 sec me direction change karke cage me walk karega
+    }, 1200);
+
+    // Backup Anti-AFK Jump & Rotate Loop (Har 30 sec)
+    const afkInterval = setInterval(() => {
+      if (bot && bot.entity) {
+        bot.setControlState('jump', true);
+        bot.look(bot.entity.yaw + Math.PI / 4, 0, true); // Head tilt/rotate
+        setTimeout(() => {
+          if (bot && bot.entity) bot.setControlState('jump', false);
+        }, 500);
+      }
+    }, 30000);
+
+    // Clear intervals when bot disconnects to prevent memory leaks
+    bot.once('end', () => {
+      clearInterval(walkInterval);
+      clearInterval(afkInterval);
+    });
   });
 
   bot.on('end', () => {
